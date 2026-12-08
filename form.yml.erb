@@ -1,8 +1,22 @@
 <%-
-  cluster_name = `uname -n`.include?("fasse") ? "fasse" : "odyssey3"
+  clusters = OodAppkit.clusters
+  matches = %i[fasse odyssey3].map { |id| clusters[id] }.compact
+
+  unless matches.size == 1
+    loaded_ids = clusters.map { |cluster| cluster.id.to_s }.sort
+    raise "Jupyter expects exactly one of fasse or odyssey3. OOD loaded: #{loaded_ids.inspect}"
+  end
+
+  cluster_name = matches.first.id.to_s
   max_gpus = cluster_name == "fasse" ? 4 : 8
   default_partition = cluster_name == "fasse" ? "fasse" : "sapphire,shared"
 -%>
+
+#<%-
+#  cluster_name = `uname -n`.include?("fasse") ? "fasse" : "odyssey3"
+#  max_gpus = cluster_name == "fasse" ? 4 : 8
+#  default_partition = cluster_name == "fasse" ? "fasse" : "sapphire,shared"
+#-%>
 ---
 title: "Jupyter notebook / Jupyterlab"
 cluster: "<%= cluster_name %>"
